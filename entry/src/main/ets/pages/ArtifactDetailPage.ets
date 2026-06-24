@@ -3,7 +3,7 @@ import { httpGetRaw, httpPostRaw } from '../common/utils/HttpUtil'
 import { UserService } from '../common/utils/UserService'
 import { API, BASE_URL } from '../common/constants/ApiConstants'
 import { CommonConstants } from '../common/constants/CommonConstants'
-import { Artifact, Comment, ArtifactRouteParams, LikeCheckResult, CollectionCheckResult, UserArtifactRequest, CommentRequest } from '../mode/type'
+import { Artifact, Comment, ArtifactRouteParams, LikeCheckResult, CollectionCheckResult, UserArtifactRequest, CommentRequest, UserIdRequest } from '../mode/type'
 import { AudioPlayerManager } from '../common/utils/AudioPlayerManager'
 
 @Entry
@@ -16,6 +16,9 @@ struct ArtifactDetailPage {
   @State isCollected: boolean = false
   @State likesCount: number = 0
   @State commentText: string = ''
+  @State replyToCommentId: number = -1
+  @State replyToUser: string = ''
+  @State commentLikedIds: number[] = []
   @State imageScale: number = 1.0
   @State imageOffsetX: number = 0
   @State imageOffsetY: number = 0
@@ -123,6 +126,12 @@ struct ArtifactDetailPage {
     try {
       const userId = this.userService.userId
       this.comments = await httpGetRaw<Comment[]>(`${API.COMMENTS}?artifactId=${this.artifactId}&userId=${userId}`)
+      this.commentLikedIds = []
+      for (let i = 0; i < this.comments.length; i++) {
+        if (this.comments[i].liked) {
+          this.commentLikedIds.push(this.comments[i].id)
+        }
+      }
     } catch (e) {
       this.comments = []
     }
@@ -193,12 +202,51 @@ struct ArtifactDetailPage {
       userId: userId,
       artifactId: this.artifactId,
       content: this.commentText,
+      parentId: this.replyToCommentId > 0 ? this.replyToCommentId : undefined,
     }
     try {
       await httpPostRaw<object>(API.COMMENTS, body)
       this.commentText = ''
+      this.replyToCommentId = -1
+      this.replyToUser = ''
       await this.loadComments()
     } catch (e) {}
+  }
+
+  async toggleCommentLike(commentId: number) {
+    const userId = this.userService.userId
+    if (!userId) return
+    const isLiked = this.commentLikedIds.indexOf(commentId) >= 0
+    try {
+      if (isLiked) {
+        const body: UserIdRequest = { userId: userId }
+        await httpPostRaw<object>(API.COMMENT_UNLIKE(commentId), body)
+        this.commentLikedIds = this.commentLikedIds.filter(id => id !== commentId)
+      } else {
+        const body: UserIdRequest = { userId: userId }
+        await httpPostRaw<object>(API.COMMENT_LIKE(commentId), body)
+        this.commentLikedIds = [...this.commentLikedIds, commentId]
+      }
+      for (let i = 0; i < this.comments.length; i++) {
+        if (this.comments[i].id === commentId) {
+          const updated = this.comments[i]
+          updated.likeCount = (updated.likeCount || 0) + (isLiked ? -1 : 1)
+          updated.liked = !isLiked
+          this.comments[i] = updated
+          break
+        }
+      }
+    } catch (e) {}
+  }
+
+  setReplyTo(commentId: number, userName: string) {
+    this.replyToCommentId = commentId
+    this.replyToUser = userName
+  }
+
+  cancelReply() {
+    this.replyToCommentId = -1
+    this.replyToUser = ''
   }
 
   build() {
@@ -620,44 +668,35 @@ struct ArtifactDetailPage {
           .textAlign(TextAlign.Center)
           .padding({ top: 16, bottom: 16 })
       } else {
-        ForEach(this.comments, (comment: Comment) => {
+        ForEach(this.getTopLevelComments(), (comment: Comment) => {
           Column() {
-            Row() {
-              Text(`用户${comment.userId}`)
-                .fontSize(14)
-                .fontWeight(FontWeight.Bold)
-                .fontColor('#333333')
-              if (comment.status === 'pending') {
-                Text('待审核')
-                  .fontSize(11)
-                  .fontColor('#FF8F00')
-                  .backgroundColor('#FFF8E1')
-                  .borderRadius(4)
-                  .padding({ left: 6, right: 6, top: 2, bottom: 2 })
-                  .margin({ left: 8 })
-              }
-            }
-            .width('100%')
+            this.CommentItem(comment, false)
 
-            Text(comment.content)
-              .fontSize(14)
-              .fontColor('#666666')
-              .margin({ top: 6 })
-              .width('100%')
-
-            Text(comment.createdAt || '')
-              .fontSize(12)
-              .fontColor('#CCCCCC')
-              .margin({ top: 4 })
+            ForEach(this.getReplyComments(comment.id), (reply: Comment) => {
+              this.CommentItem(reply, true)
+            })
           }
           .width('100%')
-          .padding({ top: 10, bottom: 10 })
-          .borderRadius(8)
         })
       }
 
+      if (this.replyToCommentId > 0) {
+        Row() {
+          Text(`回复 ${this.replyToUser}`)
+            .fontSize(13)
+            .fontColor('#C62828')
+          Text('取消')
+            .fontSize(13)
+            .fontColor('#999999')
+            .margin({ left: 8 })
+            .onClick(() => { this.cancelReply() })
+        }
+        .width('100%')
+        .margin({ top: 8 })
+      }
+
       Row() {
-        TextInput({ placeholder: '写下你的评论...', text: this.commentText })
+        TextInput({ placeholder: this.replyToCommentId > 0 ? `回复 ${this.replyToUser}...` : '写下你的评论...', text: this.commentText })
           .layoutWeight(1)
           .height(40)
           .borderRadius(20)
@@ -680,6 +719,80 @@ struct ArtifactDetailPage {
     .backgroundColor('#FFFFFF')
     .borderRadius(12)
     .margin({ top: 12, left: 16, right: 16, bottom: 16 })
+  }
+
+  getTopLevelComments(): Comment[] {
+    return this.comments.filter(c => !c.parentId || c.parentId <= 0)
+  }
+
+  getReplyComments(parentId: number): Comment[] {
+    return this.comments.filter(c => c.parentId === parentId)
+  }
+
+  @Builder
+  CommentItem(comment: Comment, isReply: boolean) {
+    Column() {
+      Row() {
+        Text(`用户${comment.userId}`)
+          .fontSize(14)
+          .fontWeight(FontWeight.Bold)
+          .fontColor('#333333')
+        if (comment.status === 'pending') {
+          Text('待审核')
+            .fontSize(11)
+            .fontColor('#FF8F00')
+            .backgroundColor('#FFF8E1')
+            .borderRadius(4)
+            .padding({ left: 6, right: 6, top: 2, bottom: 2 })
+            .margin({ left: 8 })
+        }
+        if (isReply) {
+          Text('回复')
+            .fontSize(11)
+            .fontColor('#C62828')
+            .backgroundColor('#FFEBEE')
+            .borderRadius(4)
+            .padding({ left: 6, right: 6, top: 2, bottom: 2 })
+            .margin({ left: 4 })
+        }
+      }
+      .width('100%')
+
+      Text(comment.content)
+        .fontSize(14)
+        .fontColor('#666666')
+        .margin({ top: 6 })
+        .width('100%')
+
+      Row() {
+        Text(comment.createdAt || '')
+          .fontSize(12)
+          .fontColor('#CCCCCC')
+
+        Text(`${comment.likeCount || 0}`)
+          .fontSize(12)
+          .fontColor(this.commentLikedIds.indexOf(comment.id) >= 0 ? '#C62828' : '#999999')
+          .margin({ left: 16 })
+        Text(this.commentLikedIds.indexOf(comment.id) >= 0 ? '已赞' : '赞')
+          .fontSize(12)
+          .fontColor(this.commentLikedIds.indexOf(comment.id) >= 0 ? '#C62828' : '#999999')
+          .margin({ left: 2 })
+          .onClick(() => { this.toggleCommentLike(comment.id) })
+
+        if (!isReply) {
+          Text('回复')
+            .fontSize(12)
+            .fontColor('#999999')
+            .margin({ left: 16 })
+            .onClick(() => { this.setReplyTo(comment.id, `用户${comment.userId}`) })
+        }
+      }
+      .margin({ top: 4 })
+      .width('100%')
+    }
+    .width('100%')
+    .padding({ top: 10, bottom: 10, left: isReply ? 24 : 0 })
+    .borderRadius(8)
   }
 
   @Builder
@@ -716,7 +829,7 @@ struct ArtifactDetailPage {
           router.pushUrl({ url: 'pages/UserUploadPage', params: { artifactId: this.artifactId } })
         })
 
-      Button('语音问答')
+      Button('智能问答')
         .height(40)
         .backgroundColor('#C62828')
         .fontColor('#FFFFFF')
@@ -724,7 +837,7 @@ struct ArtifactDetailPage {
         .layoutWeight(1)
         .margin({ right: 16 })
         .onClick(() => {
-          router.pushUrl({ url: 'pages/VoiceQaPage', params: { artifactId: this.artifactId } })
+          router.pushUrl({ url: 'pages/VoiceQaPage', params: { objectId: this.artifact?.objectId || '' } })
         })
     }
     .width('100%')

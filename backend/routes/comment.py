@@ -13,8 +13,8 @@ def get_comments():
         if user_id:
             comments = comment_service.get_comments_with_user_pending(artifact_id, user_id)
         else:
-            comments = comment_service.get_comments_by_artifact_id(artifact_id)
-        return [c.to_dict() for c in comments]
+            comments = comment_service.get_comments_by_artifact_id(artifact_id, user_id)
+        return comments
     comments = comment_service.get_all_comments()
     return [c.to_dict() for c in comments]
 
@@ -28,11 +28,7 @@ def add_comment():
     parent_id = data.get("parentId")
     if not user_id or not artifact_id or not content:
         return api_error("参数不完整", 400)
-    comment = comment_service.add_comment(user_id, artifact_id, content)
-    if parent_id:
-        comment.parent_id = parent_id
-        from models import db
-        db.session.commit()
+    comment = comment_service.add_comment(user_id, artifact_id, content, parent_id=parent_id)
     return comment.to_dict(), 201
 
 
@@ -71,3 +67,29 @@ def update_comment(comment_id):
 def get_user_comments(user_id):
     result = comment_service.get_user_comments_with_artifact_info(user_id)
     return result
+
+
+@comment_bp.route("/<int:comment_id>/like", methods=["POST"])
+def like_comment(comment_id):
+    data = request.get_json()
+    user_id = data.get("userId")
+    if not user_id:
+        return api_error("用户ID不能为空", 400)
+    return comment_service.like_comment(user_id, comment_id)
+
+
+@comment_bp.route("/<int:comment_id>/unlike", methods=["POST"])
+def unlike_comment(comment_id):
+    data = request.get_json()
+    user_id = data.get("userId")
+    if not user_id:
+        return api_error("用户ID不能为空", 400)
+    return comment_service.unlike_comment(user_id, comment_id)
+
+
+@comment_bp.route("/<int:comment_id>/check-like", methods=["GET"])
+def check_comment_liked(comment_id):
+    user_id = request.args.get("userId", type=int)
+    if not user_id:
+        return api_error("用户ID不能为空", 400)
+    return comment_service.check_comment_liked(user_id, comment_id)

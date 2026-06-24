@@ -1,0 +1,97 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="技术架构" id="tech-arch">
+    <mxGraphModel dx="1193" dy="767" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="600" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="frontend-bg" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#90CAF9;strokeWidth=2;arcSize=8;" value="" vertex="1">
+          <mxGeometry height="140" width="1120" x="40" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="frontend-label" parent="1" style="text;html=1;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;fontSize=16;fontStyle=1;fontColor=#1565C0;" value="前端 — HarmonyOS ArkTS" vertex="1">
+          <mxGeometry height="30" width="300" x="60" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="f1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;fontColor=#1565C0;fontSize=12;strokeColor=#90CAF9;" value="文物列表页" vertex="1">
+          <mxGeometry height="50" width="120" x="60" y="90" as="geometry" />
+        </mxCell>
+        <mxCell id="f2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;fontColor=#1565C0;fontSize=12;strokeColor=#90CAF9;" value="文物详情页" vertex="1">
+          <mxGeometry height="50" width="120" x="200" y="90" as="geometry" />
+        </mxCell>
+        <mxCell id="f3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;fontColor=#1565C0;fontSize=12;strokeColor=#90CAF9;" value="以图搜图" vertex="1">
+          <mxGeometry height="50" width="120" x="340" y="90" as="geometry" />
+        </mxCell>
+        <mxCell id="f4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;fontColor=#1565C0;fontSize=12;strokeColor=#90CAF9;" value="语音讲解" vertex="1">
+          <mxGeometry height="50" width="120" x="480" y="90" as="geometry" />
+        </mxCell>
+        <mxCell id="f5" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;fontColor=#1565C0;fontSize=12;strokeColor=#90CAF9;" value="登录注册" vertex="1">
+          <mxGeometry height="50" width="120" x="620" y="90" as="geometry" />
+        </mxCell>
+        <mxCell id="f6" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;fontColor=#1565C0;fontSize=12;strokeColor=#90CAF9;" value="收藏/点赞/评论" vertex="1">
+          <mxGeometry height="50" width="130" x="760" y="90" as="geometry" />
+        </mxCell>
+        <mxCell id="f7" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#BBDEFB;fontColor=#1565C0;fontSize=12;strokeColor=#90CAF9;fontStyle=1;" value="HTTP 工具层" vertex="1">
+          <mxGeometry height="50" width="120" x="920" y="90" as="geometry" />
+        </mxCell>
+        <mxCell id="arrow1" edge="1" parent="1" style="shape=flexArrow;endArrow=classic;html=1;fillColor=#C62828;strokeColor=#C62828;fontColor=#C62828;fontSize=13;fontStyle=1;width=12;endSize=8;" value="RESTful API">
+          <mxGeometry height="50" width="200" x="500" y="175" as="geometry">
+            <mxPoint x="600" y="175" as="sourcePoint" />
+            <mxPoint x="600" y="240" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="backend-bg" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#FFCC80;strokeWidth=2;arcSize=8;" value="" vertex="1">
+          <mxGeometry height="140" width="1120" x="40" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="backend-label" parent="1" style="text;html=1;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;fontSize=16;fontStyle=1;fontColor=#E65100;" value="后端 — Flask + SQLAlchemy ORM" vertex="1">
+          <mxGeometry height="30" width="350" x="60" y="250" as="geometry" />
+        </mxCell>
+        <mxCell id="b1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;fontColor=#E65100;fontSize=12;strokeColor=#FFCC80;" value="文物路由" vertex="1">
+          <mxGeometry height="50" width="120" x="60" y="300" as="geometry" />
+        </mxCell>
+        <mxCell id="b2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;fontColor=#E65100;fontSize=12;strokeColor=#FFCC80;" value="用户路由" vertex="1">
+          <mxGeometry height="50" width="120" x="200" y="300" as="geometry" />
+        </mxCell>
+        <mxCell id="b3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;fontColor=#E65100;fontSize=12;strokeColor=#FFCC80;" value="搜图路由" vertex="1">
+          <mxGeometry height="50" width="120" x="340" y="300" as="geometry" />
+        </mxCell>
+        <mxCell id="b4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;fontColor=#E65100;fontSize=12;strokeColor=#FFCC80;" value="评论路由" vertex="1">
+          <mxGeometry height="50" width="120" x="480" y="300" as="geometry" />
+        </mxCell>
+        <mxCell id="b5" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;fontColor=#E65100;fontSize=12;strokeColor=#FFCC80;" value="收藏/点赞路由" vertex="1">
+          <mxGeometry height="50" width="130" x="620" y="300" as="geometry" />
+        </mxCell>
+        <mxCell id="b6" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFE0B2;fontColor=#E65100;fontSize=12;strokeColor=#FFCC80;fontStyle=1;" value="ResNet50&#xa;edge-tts" vertex="1">
+          <mxGeometry height="50" width="120" x="780" y="300" as="geometry" />
+        </mxCell>
+        <mxCell id="b7" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFE0B2;fontColor=#E65100;fontSize=12;strokeColor=#FFCC80;fontStyle=1;" value="统一响应格式" vertex="1">
+          <mxGeometry height="50" width="120" x="920" y="300" as="geometry" />
+        </mxCell>
+        <mxCell id="arrow2" edge="1" parent="1" style="shape=flexArrow;endArrow=classic;html=1;fillColor=#C62828;strokeColor=#C62828;fontColor=#C62828;fontSize=13;fontStyle=1;width=12;endSize=8;" value="SQLAlchemy ORM">
+          <mxGeometry height="50" width="200" x="500" y="385" as="geometry">
+            <mxPoint x="600" y="385" as="sourcePoint" />
+            <mxPoint x="600" y="450" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="db-bg" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E9;strokeColor=#A5D6A7;strokeWidth=2;arcSize=8;" value="" vertex="1">
+          <mxGeometry height="110" width="600" x="300" y="450" as="geometry" />
+        </mxCell>
+        <mxCell id="db-label" parent="1" style="text;html=1;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;fontSize=16;fontStyle=1;fontColor=#2E7D32;" value="远程 MySQL" vertex="1">
+          <mxGeometry height="30" width="300" x="320" y="460" as="geometry" />
+        </mxCell>
+        <mxCell id="db1" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#FFFFFF;fontColor=#2E7D32;fontSize=11;strokeColor=#A5D6A7;size=10;" value="artifacts&#xa;文物表" vertex="1">
+          <mxGeometry height="50" width="90" x="320" y="500" as="geometry" />
+        </mxCell>
+        <mxCell id="db2" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#FFFFFF;fontColor=#2E7D32;fontSize=11;strokeColor=#A5D6A7;size=10;" value="users&#xa;用户表" vertex="1">
+          <mxGeometry height="50" width="90" x="430" y="500" as="geometry" />
+        </mxCell>
+        <mxCell id="db3" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#FFFFFF;fontColor=#2E7D32;fontSize=11;strokeColor=#A5D6A7;size=10;" value="collections&#xa;收藏表" vertex="1">
+          <mxGeometry height="50" width="90" x="540" y="500" as="geometry" />
+        </mxCell>
+        <mxCell id="db4" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#FFFFFF;fontColor=#2E7D32;fontSize=11;strokeColor=#A5D6A7;size=10;" value="comments&#xa;评论表" vertex="1">
+          <mxGeometry height="50" width="90" x="650" y="500" as="geometry" />
+        </mxCell>
+        <mxCell id="db5" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#FFFFFF;fontColor=#2E7D32;fontSize=11;strokeColor=#A5D6A7;size=10;" value="likes&#xa;点赞表" vertex="1">
+          <mxGeometry height="50" width="90" x="760" y="500" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,56 +1,57 @@
+import requests as http_requests
 from flask import Blueprint, request
-from utils.response import api_error
+from utils.response import api_error, api_success
 
 qa_bp = Blueprint("qa", __name__, url_prefix="/api/qa")
+
+# QA子系统地址
+QA_SERVICE_URL = "http://10.4.8.241:8000"
 
 
 @qa_bp.route("/ask", methods=["POST"])
 def ask_question():
-    data = request.get_json()
-    question = data.get("question", "")
-    artifact_id = data.get("artifactId")
+    """代理转发问答请求到QA子系统"""
+    data = request.get_json() or {}
+    question = data.get("question", "").strip()
 
     if not question:
         return api_error("问题不能为空", 400)
 
-    answer = generate_answer(question, artifact_id)
-    return {"answer": answer}
+    try:
+        resp = http_requests.post(
+            f"{QA_SERVICE_URL}/api/qa/ask",
+            json=data,
+            timeout=60,
+        )
+        # 直接透传QA子系统的响应
+        return resp.content, resp.status_code, {"Content-Type": "application/json"}
+    except http_requests.exceptions.Timeout:
+        return api_error("QA服务响应超时，请稍后重试", 504)
+    except http_requests.exceptions.ConnectionError:
+        return api_error("无法连接QA服务，请检查服务状态", 502)
+    except Exception as e:
+        return api_error(f"QA服务异常: {str(e)}", 500)
 
 
-def generate_answer(question, artifact_id=None):
-    from models import Artifact, Dynasty, Museum
+@qa_bp.route("/feedback", methods=["POST"])
+def submit_feedback():
+    """代理转发反馈请求到QA子系统"""
+    data = request.get_json() or {}
+    qa_log_id = data.get("qaLogId", "").strip()
 
-    artifact_context = ""
-    if artifact_id:
-        artifact = Artifact.query.get(artifact_id)
-        if artifact:
-            dynasty = Dynasty.query.get(artifact.dynasty_id) if artifact.dynasty_id else None
-            museum = Museum.query.get(artifact.museum_id) if artifact.museum_id else None
-            artifact_context = f"当前文物：{artifact.title_zh or artifact.title_en}"
-            if dynasty:
-                artifact_context += f"，朝代：{dynasty.name_zh}"
-            if museum:
-                artifact_context += f"，馆藏：{museum.name}"
-            if artifact.material:
-                artifact_context += f"，材质：{artifact.material}"
-            if artifact.description:
-                artifact_context += f"，描述：{artifact.description[:200]}"
+    if not qa_log_id:
+        return api_error("qaLogId不能为空", 400)
 
-    keyword = question.strip()
-    artifacts = Artifact.query.filter(
-        Artifact.title_zh.like(f"%{keyword}%") | Artifact.description.like(f"%{keyword}%")
-    ).limit(3).all()
-
-    response_parts = []
-    if artifact_context:
-        response_parts.append(artifact_context)
-
-    if artifacts:
-        response_parts.append("相关文物：")
-        for a in artifacts:
-            response_parts.append(f"- {a.title_zh or a.title_en}（{a.time_period or '未知年代'}，{a.type or '未知类型'}）")
-
-    if not response_parts:
-        response_parts.append(f"关于「{question}」，暂未找到相关信息。请尝试其他关键词。")
-
-    return "\n".join(response_parts)
+    try:
+        resp = http_requests.post(
+            f"{QA_SERVICE_URL}/api/qa/feedback",
+            json=data,
+            timeout=30,
+        )
+        return resp.content, resp.status_code, {"Content-Type": "application/json"}
+    except http_requests.exceptions.Timeout:
+        return api_error("QA服务响应超时", 504)
+    except http_requests.exceptions.ConnectionError:
+        return api_error("无法连接QA服务", 502)
+    except Exception as e:
+        return api_error(f"QA服务异常: {str(e)}", 500)

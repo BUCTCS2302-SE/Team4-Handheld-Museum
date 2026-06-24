@@ -4,9 +4,7 @@ import { API } from '../common/constants/ApiConstants'
 import { CommonConstants } from '../common/constants/CommonConstants'
 import { UserService } from '../common/utils/UserService'
 import { UserUpload } from '../mode/type'
-import { picker } from '@kit.CoreFileKit'
-import { getContext } from '@kit.AbilityKit'
-import { fileIo } from '@kit.CoreFileKit'
+import { picker, fileIo } from '@kit.CoreFileKit'
 
 @Entry
 @Component

@@ -441,7 +441,10 @@ struct MainPage {
         .padding(16)
         .backgroundColor('#FFFFFF')
         .borderRadius({ topLeft: 12, topRight: 12 })
-        .onClick(() => { router.pushUrl({ url: 'pages/CollectionGroupPage' }) })
+        .onClick(() => {
+          const tabParams: TabRouteParams = { tab: 'collections' }
+          router.pushUrl({ url: 'pages/MyCollectionsPage', params: tabParams })
+        })
 
         Divider().color('#F0F0F0')
 

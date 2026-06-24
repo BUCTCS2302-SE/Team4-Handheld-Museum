@@ -1,4 +1,5 @@
-export const BASE_URL: string = 'http://172.28.128.1:5000'
+export const BASE_URL: string = 'http://10.4.25.70:5000'
+export const QA_BASE_URL: string = 'http://10.4.8.241:8000'
 
 export class ApiConfig {
   static readonly USER_LOGIN: string = `${BASE_URL}/api/user/login`
@@ -36,6 +37,9 @@ export class ApiConfig {
   static readonly COMMENT_UPDATE_STATUS = (id: number): string => `${BASE_URL}/api/comments/${id}/status`
   static readonly COMMENT_DELETE = (id: number): string => `${BASE_URL}/api/comments/${id}`
   static readonly COMMENT_UPDATE = (id: number): string => `${BASE_URL}/api/comments/${id}`
+  static readonly COMMENT_LIKE = (id: number): string => `${BASE_URL}/api/comments/${id}/like`
+  static readonly COMMENT_UNLIKE = (id: number): string => `${BASE_URL}/api/comments/${id}/unlike`
+  static readonly COMMENT_CHECK_LIKE = (id: number): string => `${BASE_URL}/api/comments/${id}/check-like`
   static readonly USER_COMMENTS = (userId: number): string => `${BASE_URL}/api/comments/user/${userId}`
 
   static readonly BROWSE_HISTORY: string = `${BASE_URL}/api/browse-history/`
@@ -50,7 +54,8 @@ export class ApiConfig {
   static readonly UPLOAD_ADD: string = `${BASE_URL}/api/uploads/add`
   static readonly USER_UPLOADS = (userId: number): string => `${BASE_URL}/api/uploads/user/${userId}`
 
-  static readonly VOICE_QA: string = `${BASE_URL}/api/qa/ask`
+  static readonly QA_ASK: string = `${BASE_URL}/api/qa/ask`
+  static readonly QA_FEEDBACK: string = `${BASE_URL}/api/qa/feedback`
 }
 
 export const API = ApiConfig

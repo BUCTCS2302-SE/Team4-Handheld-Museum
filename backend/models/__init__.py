@@ -862,3 +862,4 @@ class UserBehavior(db.Model):
             "targetDesc": self.target_desc,
             "createdAt": self.created_at.strftime("%Y-%m-%d %H:%M:%S") if self.created_at else None,
         }
+

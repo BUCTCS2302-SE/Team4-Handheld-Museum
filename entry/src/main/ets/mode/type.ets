@@ -47,6 +47,8 @@ export interface Comment {
   content: string
   status: string
   parentId: number
+  likeCount: number
+  liked: boolean
   createdAt: string
   artifactName?: string
   artifactImageUrl?: string
@@ -121,6 +123,7 @@ export interface CommentRequest {
   userId: number
   artifactId: number
   content: string
+  parentId?: number
 }
 
 export interface UserIdRequest {
@@ -153,13 +156,77 @@ export interface CollectionGroupRequest {
   groupName: string
 }
 
-export interface VoiceQaRequest {
+export interface QaAskRequest {
   question: string
-  artifactId?: number
+  objectId?: string
+  sessionId?: string
+  conversationId?: string
+  userId?: number
+  sourceClient?: string
 }
 
-export interface VoiceQaResponse {
-  answer: string
+export interface QaCandidate {
+  objectId: string
+  title: string
+  imageUrl?: string
+  museumName?: string
+  dynastyName?: string
+  artifactType?: string
+  material?: string
+  dimensions?: string
+  detailUrl?: string
+}
+
+export interface QaSource {
+  sourceType?: string
+  sourceName?: string
+  detailUrl?: string
+  factText?: string
+  confidence?: number
+}
+
+export interface QaResolvedObject {
+  objectId?: string
+  title?: string
+  resolveSource?: string
+  candidates?: QaCandidate[]
+}
+
+export interface QaAskResponse {
+  qaLogId: string
+  sessionId: string
+  status: string
+  intent?: string
+  answer?: string
+  factContent?: string
+  supplementalContent?: string
+  resolvedObject?: QaResolvedObject
+  sources?: QaSource[]
+  relatedArtifacts?: Artifact[]
+  needFeedback?: boolean
+}
+
+export interface QaFeedbackRequest {
+  qaLogId: string
+  feedbackType: string
+  comment?: string
+  userId?: number
+  sourceClient?: string
+}
+
+export interface ChatMessage {
+  role: 'user' | 'assistant'
+  question?: string
+  answer?: string
+  factContent?: string
+  supplementalContent?: string
+  candidates?: QaCandidate[]
+  sources?: QaSource[]
+  relatedArtifacts?: Artifact[]
+  qaLogId?: string
+  needFeedback?: boolean
+  feedbackSubmitted?: string
+  status?: string
 }
 
 export interface SearchParams {

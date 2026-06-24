@@ -4,7 +4,7 @@ from models import db, User
 from utils.response import api_success, api_error
 
 
-PALM_MUSEUM_USER_TYPE = "mobile_app"
+PALM_MUSEUM_USER_TYPE = "museum"
 
 
 def register(username, password, email=None, phone=None, nickname=None):
@@ -19,7 +19,7 @@ def register(username, password, email=None, phone=None, nickname=None):
         phone=phone,
         nickname=nickname or username,
         user_type=PALM_MUSEUM_USER_TYPE,
-        source="mobile_app",
+        source="museum",
     )
     db.session.add(user)
     db.session.commit()

@@ -67,7 +67,7 @@ export function httpGetRaw<T>(url: string): Promise<T> {
   })
 }
 
-export function httpPostRaw<T>(url: string, data: object): Promise<T> {
+export function httpPostRaw<T>(url: string, data: object, timeout?: number): Promise<T> {
   return new Promise<T>((resolve, reject) => {
     const httpRequest = http.createHttp()
     httpRequest.request(url, {
@@ -75,11 +75,22 @@ export function httpPostRaw<T>(url: string, data: object): Promise<T> {
       header: { 'Content-Type': 'application/json' },
       extraData: data,
       expectDataType: http.HttpDataType.OBJECT,
-      connectTimeout: 10000,
-      readTimeout: 10000,
+      connectTimeout: timeout ?? 10000,
+      readTimeout: timeout ?? 10000,
     }, (err, response) => {
       if (!err && (response.responseCode === 200 || response.responseCode === 201)) {
-        resolve(response.result as T)
+        const result = response.result as Record<string, Object>
+        // 兼容 {code, data, message} 包装格式和裸数据格式
+        if (result && result['code'] !== undefined && result['data'] !== undefined) {
+          const code = result['code'] as number
+          if (code === 200) {
+            resolve(result['data'] as T)
+          } else {
+            reject(new Error((result['message'] as string) || `业务错误 code=${code}`))
+          }
+        } else {
+          resolve(response.result as T)
+        }
       } else if (!err && response.result && typeof response.result === 'object') {
         const result = response.result as Record<string, string>
         reject(new Error(result['message'] || `HTTP ${response.responseCode}`))
